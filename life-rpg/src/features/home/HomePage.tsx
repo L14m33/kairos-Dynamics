@@ -1,13 +1,222 @@
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Link } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Activity, ArrowRight, ChartNoAxesColumn, CircleCheck, CircleX, NotebookPen, ScrollText, Trophy } from 'lucide-react';
+import { db } from '@/db/db';
+import { usePlayer, useSettings } from '@/hooks/useData';
+import { usePlayerStats } from '@/hooks/usePlayerStats';
+import { useProgress } from '@/state/progress';
+import { loadRecentActivity, type ActivityItem } from '@/services/activityService';
+import { SKILLS } from '@/domain/skills';
+import { RANK_INFO } from '@/domain/ranks';
 import { Panel } from '@/components/ui/Panel';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ButtonLink } from '@/components/ui/Button';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
+import { PlayerAvatar } from '@/components/game/PlayerAvatar';
+import { RankEmblem } from '@/components/game/RankEmblem';
+import { SkillMeterList } from '@/components/game/SkillMeterList';
+import { SkillBadge } from '@/components/game/SkillBadge';
+import { SystemSigil } from '@/components/icons';
+import { formatLongDate, formatRelative, nowIso } from '@/lib/dates';
+import { formatNumber, formatXpGain } from '@/lib/format';
+import { truncate } from '@/lib/text';
+import { cn } from '@/lib/cn';
 
 export default function HomePage() {
+  const player = usePlayer();
+  const progress = useProgress();
+  const stats = usePlayerStats();
+  const settings = useSettings();
+  const lastMessage = useLiveQuery(
+    () => db.systemMessages.orderBy('createdAt').reverse().filter((m) => m.role === 'system').first(),
+    [],
+  );
+  const activity = useLiveQuery(() => loadRecentActivity(6), []);
+
+  if (!player || !progress) return <LoadingScreen />;
+  const lvl = progress.player;
+  const rankInfo = RANK_INFO[progress.rank];
+
   return (
-    <div className="page">
-      <PageHeader kicker="[ CHARACTER STATUS ]" title="Home" />
-      <Panel title="Sección en construcción" corners>
-        <p className="text-ink-300">Esta pantalla se implementa en las siguientes fases.</p>
+    <div className="page space-y-4">
+      <header className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex items-center gap-2">
+          <SystemSigil size={26} className="text-aether-400 drop-shadow-[0_0_8px_rgb(63_216_255/0.7)]" aria-hidden />
+          <div className="leading-none">
+            <p className="font-display text-base font-bold tracking-[0.18em] text-ink-50">LIFE RPG</p>
+            <p className="mt-0.5 font-display text-[0.625rem] font-semibold tracking-[0.34em] text-mystic-300">THE AWAKENING</p>
+          </div>
+        </div>
+        <p className="text-right text-xs text-ink-400">{formatLongDate(nowIso())}</p>
+      </header>
+
+      {/* Ventana de estado del personaje */}
+      <section aria-labelledby="status-title" className="holo holo-system hud-corners p-4">
+        <h1 id="status-title" className="system-banner text-xs">
+          [ CHARACTER STATUS ]
+        </h1>
+        <div className="mt-3 flex items-center gap-4">
+          <PlayerAvatar avatar={player.avatar} name={player.name} size="lg" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-hud text-xl font-semibold uppercase tracking-[0.06em] text-ink-50">{player.name}</p>
+            {player.title ? <p className="truncate text-sm text-ink-300">{player.title}</p> : null}
+            <p className="mt-1 text-sm text-ink-400">
+              Rango {progress.rank} · {rankInfo.title}
+            </p>
+          </div>
+          <RankEmblem rank={progress.rank} size="md" />
+        </div>
+
+        <div className="mt-4">
+          <div className="flex items-end justify-between gap-3">
+            <p className="font-hud text-sm font-semibold uppercase tracking-[0.14em] text-arcane-300">
+              Nivel <span className="ml-1 text-3xl text-ink-50">{lvl.level}</span>
+            </p>
+            <p className="text-right text-sm text-ink-300">
+              <span className="font-semibold text-ink-100">{formatNumber(progress.totalXp)}</span> XP total
+            </p>
+          </div>
+          <ProgressBar
+            className="mt-2"
+            size="md"
+            value={lvl.xpIntoLevel}
+            max={lvl.isMax ? 1 : lvl.xpForNext}
+            label={`Progreso hacia el nivel ${lvl.level + 1}`}
+            valueText={lvl.isMax ? 'Nivel máximo' : `${lvl.xpIntoLevel} de ${lvl.xpForNext} XP`}
+          />
+          <p className="mt-1.5 text-xs text-ink-400">
+            {lvl.isMax
+              ? 'Alcanzaste el nivel máximo.'
+              : `${formatNumber(lvl.xpIntoLevel)} / ${formatNumber(lvl.xpForNext)} XP · faltan ${formatNumber(lvl.xpForNext - lvl.xpIntoLevel)} para el nivel ${lvl.level + 1}`}
+          </p>
+        </div>
+
+        <dl className="mt-4 grid grid-cols-3 divide-x divide-arcane-400/15 rounded-xl border border-arcane-400/15 bg-void-950/40 text-center">
+          <StatTile label="Skill Points" value={progress.skillPoints.available} to="/skills" />
+          <StatTile label="Misiones" value={stats?.completedQuests ?? 0} to="/quests" />
+          <StatTile label="Días activos" value={stats?.activeDays ?? 0} to="/profile" />
+        </dl>
+      </section>
+
+      {/* Mensaje destacado de THE SYSTEM */}
+      <Panel variant="system" title="THE SYSTEM" icon={ScrollText} action={<ModeBadge mode={settings.system.mode} />}>
+        {lastMessage ? (
+          <div>
+            {lastMessage.banner ? <p className="system-banner text-xs">[ {lastMessage.banner} ]</p> : null}
+            <p className="mt-1.5 whitespace-pre-line text-[0.9375rem] leading-relaxed text-ink-100">{truncate(lastMessage.text, 260)}</p>
+            <p className="mt-2 text-xs text-ink-500">{formatRelative(lastMessage.createdAt)}</p>
+          </div>
+        ) : (
+          <p className="text-sm text-ink-300">THE SYSTEM está en espera.</p>
+        )}
+        <ButtonLink to="/system" variant="secondary" size="sm" className="mt-3" iconRight={ArrowRight}>
+          Abrir THE SYSTEM
+        </ButtonLink>
+      </Panel>
+
+      {/* Las 8 estadísticas */}
+      <Panel
+        title="Estadísticas"
+        icon={ChartNoAxesColumn}
+        action={
+          <Link to="/skills" className="text-sm font-semibold text-arcane-300 hover:text-arcane-200">
+            Ver skills
+          </Link>
+        }
+      >
+        <SkillMeterList progress={progress} />
+      </Panel>
+
+      {/* Actividad reciente */}
+      <Panel title="Actividad reciente" icon={Activity}>
+        {activity === undefined ? null : activity.length === 0 ? (
+          <EmptyState icon={NotebookPen} title="Sin actividad todavía">
+            Registra lo que hiciste hoy en el diario de una skill o completa una misión para ver tu progreso aquí.
+          </EmptyState>
+        ) : (
+          <ul className="-my-1 divide-y divide-arcane-400/10">
+            {activity.map((item) => (
+              <ActivityRow key={`${item.kind}:${item.id}`} item={item} />
+            ))}
+          </ul>
+        )}
       </Panel>
     </div>
+  );
+}
+
+function StatTile({ label, value, to }: { label: string; value: number; to: string }) {
+  return (
+    <Link to={to} className="block px-2 py-2.5 transition-colors first:rounded-l-xl last:rounded-r-xl hover:bg-arcane-500/10">
+      <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">{label}</dt>
+      <dd className="mt-0.5 text-xl font-semibold text-ink-50">{formatNumber(value)}</dd>
+    </Link>
+  );
+}
+
+function ModeBadge({ mode }: { mode: 'local' | 'remote' }) {
+  return mode === 'local' ? (
+    <span className="badge text-warn-300">Modo local</span>
+  ) : (
+    <span className="badge text-success-300">IA conectada</span>
+  );
+}
+
+function ActivityRow({ item }: { item: ActivityItem }) {
+  if (item.kind === 'achievement') {
+    return (
+      <li className="flex items-center gap-3 py-2.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-gold-400/30 bg-gold-400/10 text-gold-300" aria-hidden>
+          <Trophy size={18} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[0.9375rem] font-semibold text-ink-50">Logro: {item.title}</p>
+          <p className="text-xs text-ink-400">{formatRelative(item.at)}</p>
+        </div>
+      </li>
+    );
+  }
+  const passed = item.kind === 'log' || item.passed;
+  const label =
+    item.kind === 'log'
+      ? `Registro · ${SKILLS[item.skillId].name}`
+      : item.passed
+        ? `Misión completada · ${Math.round(item.score)}/100`
+        : `Evaluación no superada · ${Math.round(item.score)}/100`;
+  const content = (
+    <>
+      {item.skillId ? (
+        <SkillBadge skillId={item.skillId} size="sm" />
+      ) : (
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-arcane-400/20 text-ink-300" aria-hidden>
+          <ScrollText size={18} />
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[0.9375rem] font-semibold text-ink-50">{item.title}</p>
+        <p className="flex items-center gap-1 text-xs text-ink-400">
+          {item.kind === 'evaluation' ? (
+            passed ? (
+              <CircleCheck size={12} className="text-success-400" aria-hidden />
+            ) : (
+              <CircleX size={12} className="text-warn-400" aria-hidden />
+            )
+          ) : null}
+          <span className="truncate">
+            {label} · {formatRelative(item.at)}
+          </span>
+        </p>
+      </div>
+      {item.xp > 0 ? <span className="shrink-0 font-hud text-sm font-semibold text-aether-300">{formatXpGain(item.xp)}</span> : null}
+    </>
+  );
+  const to = item.kind === 'log' ? `/skills/${item.skillId}?tab=historial` : `/quests/${item.questId}`;
+  return (
+    <li>
+      <Link to={to} className={cn('-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-arcane-500/8')}>
+        {content}
+      </Link>
+    </li>
   );
 }

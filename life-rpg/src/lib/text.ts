@@ -56,8 +56,13 @@ export function wordCount(input: string): number {
   return t ? t.split(/\s+/).length : 0;
 }
 
+/** Recorta en el último espacio antes del límite para no partir palabras. */
 export function truncate(input: string, max: number): string {
-  return input.length <= max ? input : `${input.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+  if (input.length <= max) return input;
+  const cut = input.slice(0, Math.max(0, max - 1));
+  const lastSpace = cut.search(/\s\S*$/);
+  const base = lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut;
+  return `${base.replace(/[\s.,;:¡!¿?-]+$/, '')}…`;
 }
 
 /** Primera letra en mayúscula. */

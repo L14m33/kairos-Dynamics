@@ -1,9 +1,10 @@
-import { useLayoutEffect } from 'react';
+import { Suspense, useLayoutEffect } from 'react';
 import { useLocation, useOutlet } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db/db';
 import { BottomNav } from './BottomNav';
+import { InlineLoading } from '@/components/ui/LoadingScreen';
 
 /** Marco de la app: contenido con transición entre pantallas + barra de navegación inferior. */
 export function AppShell() {
@@ -34,7 +35,7 @@ export function AppShell() {
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
         >
-          {outlet}
+          <Suspense fallback={<div className="page"><InlineLoading /></div>}>{outlet}</Suspense>
         </motion.main>
       </AnimatePresence>
       <BottomNav systemUnread={unread && !inSystem} />
