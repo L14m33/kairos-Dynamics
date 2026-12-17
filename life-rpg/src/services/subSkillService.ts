@@ -6,6 +6,7 @@ import { nextTierRequirement } from '@/domain/progression';
 import { SubSkillSchema, type SkillId, type SubSkill } from '@/domain/schemas';
 import { nowIso } from '@/lib/dates';
 import { uid } from '@/lib/ids';
+import { UserFacingError } from '@/lib/errors';
 import { normalizeText } from '@/lib/text';
 import type { RewardEvent } from './events';
 import { loadProgressSnapshot } from './progressService';
@@ -13,14 +14,6 @@ import { withRewards } from './rewardFlow';
 
 /** Máximo de subhabilidades propias (no semilla) por skill. */
 export const MAX_CUSTOM_SUBSKILLS = 12;
-
-/** Error con mensaje pensado para mostrarse al jugador. */
-export class UserFacingError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'UserFacingError';
-  }
-}
 
 const sameName = (a: string, b: string) => normalizeText(a) === normalizeText(b);
 

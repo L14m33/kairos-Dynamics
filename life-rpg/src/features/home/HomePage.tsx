@@ -1,12 +1,16 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Activity, ArrowRight, ChartNoAxesColumn, CircleCheck, CircleX, NotebookPen, ScrollText, Trophy } from 'lucide-react';
+import type { SkillId } from '@/domain/schemas';
 import { db } from '@/db/db';
 import { usePlayer, useSettings } from '@/hooks/useData';
 import { usePlayerStats } from '@/hooks/usePlayerStats';
 import { useProgress } from '@/state/progress';
 import { loadRecentActivity, type ActivityItem } from '@/services/activityService';
-import { SKILLS } from '@/domain/skills';
+import { SKILL_LIST, SKILLS } from '@/domain/skills';
+import { LogFormSheet } from '@/features/journal/LogFormSheet';
+import { useTodayJournalRewards } from '@/features/journal/useJournal';
 import { RANK_INFO } from '@/domain/ranks';
 import { Panel } from '@/components/ui/Panel';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -115,6 +119,8 @@ export default function HomePage() {
         </ButtonLink>
       </Panel>
 
+      <QuickJournal />
+
       {/* Las 8 estadísticas */}
       <Panel
         title="Estadísticas"
@@ -143,6 +149,54 @@ export default function HomePage() {
         )}
       </Panel>
     </div>
+  );
+}
+
+/** Acceso rápido al diario: una skill, un toque, un registro. */
+function QuickJournal() {
+  const rewarded = useTodayJournalRewards();
+  const [open, setOpen] = useState(false);
+  const [skillId, setSkillId] = useState<SkillId>('intelligence');
+  const done = rewarded?.size ?? 0;
+  return (
+    <Panel
+      title="Diario rápido"
+      icon={NotebookPen}
+      action={
+        <span className="text-xs text-ink-400" title="Skills con la XP del diario de hoy obtenida">
+          XP de hoy: {done}/8
+        </span>
+      }
+    >
+      <p className="mb-3 text-sm text-ink-300">¿Qué hiciste hoy? Elige la skill y regístralo en menos de un minuto.</p>
+      <ul className="grid grid-cols-4 gap-2">
+        {SKILL_LIST.map((s) => {
+          const got = rewarded?.has(s.id) ?? false;
+          return (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setSkillId(s.id);
+                  setOpen(true);
+                }}
+                aria-label={`Registrar en ${s.name}${got ? ' (XP de hoy obtenida)' : ''}`}
+                className="flex w-full flex-col items-center gap-1.5 rounded-xl border border-arcane-400/15 bg-void-900/40 px-1 py-2.5 transition-colors hover:border-arcane-400/40 hover:bg-arcane-500/8"
+              >
+                <span className="relative">
+                  <SkillBadge skillId={s.id} size="sm" />
+                  {got ? (
+                    <CircleCheck size={16} className="absolute -right-2 -top-2 rounded-full bg-void-900 text-success-400" aria-hidden />
+                  ) : null}
+                </span>
+                <span className="w-full truncate text-center text-[0.6875rem] font-semibold text-ink-200">{s.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <LogFormSheet open={open} onClose={() => setOpen(false)} skillId={skillId} />
+    </Panel>
   );
 }
 

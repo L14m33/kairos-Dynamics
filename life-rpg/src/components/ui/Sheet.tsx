@@ -74,7 +74,10 @@ function SheetInner({ onClose, title, description, children, footer, size = 'md'
         openSheets = 0;
         document.body.style.overflow = '';
       }
-      previouslyFocused?.focus?.({ preventScroll: true });
+      // Si otra hoja ya tomó el foco (p. ej. «Ver» → «Editar»), no se lo quitamos.
+      const active = document.activeElement;
+      const focusIsFree = !active || active === document.body || (panel?.contains(active) ?? false);
+      if (focusIsFree && previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
     };
   }, []);
 

@@ -363,7 +363,7 @@ html[data-motion="reduce"] *::after {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.2s;
   }
   .chip:hover { border-color: rgb(140 185 255 / 0.45); }
-  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[data-active="true"] {
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[aria-checked="true"], .chip[data-active="true"] {
     color: #fff;
     border-color: var(--color-arcane-400);
     background: linear-gradient(135deg, rgb(59 134 255 / 0.38), rgb(139 92 246 / 0.32));
