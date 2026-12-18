@@ -60,6 +60,14 @@ export function isoWeekKey(input: Date | string = new Date()): string {
   return `${d.getUTCFullYear()}-W${pad(week)}`;
 }
 
+/** Lunes (fecha local) de una semana ISO «AAAA-Www». */
+export function weekKeyStart(key: string): string {
+  const m = /^(\d{4})-W(\d{2})$/.exec(key);
+  if (!m) throw new Error(`Semana inválida: ${key}`);
+  // El 4 de enero siempre cae en la semana 1.
+  return addDays(startOfWeek(`${m[1]}-01-04`), (Number(m[2]) - 1) * 7);
+}
+
 /** Lista de fechas locales desde start hasta end (inclusive). */
 export function dateRange(start: string, end: string): string[] {
   const out: string[] = [];
