@@ -225,6 +225,8 @@ export interface ExamRequest {
   skillId?: SkillId;
   /** Banco local concreto (solo modo local). */
   bankId?: string;
+  /** Repaso con los registros del propio jugador en `skillId`. */
+  recall?: boolean;
 }
 
 export interface ResourceRequest {

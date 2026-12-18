@@ -118,8 +118,11 @@ export class RemoteProvider implements AIProvider {
     return this.call('plan_goal', request, ctx, GoalPlanSchema).then(({ meta: _meta, ...plan }) => plan);
   }
 
-  revisePlan(request: { plan: GoalPlan; instruction: string }, ctx: SystemContext) {
-    return this.call('revise_plan', request, ctx, PlanRevisionSchema);
+  async revisePlan(request: { plan: GoalPlan; instruction: string }, ctx: SystemContext) {
+    const revision = await this.call('revise_plan', request, ctx, PlanRevisionSchema);
+    if (!revision.plan) return revision;
+    const { meta: _meta, ...plan } = revision.plan;
+    return { ...revision, plan };
   }
 
   suggestQuests(request: SuggestRequest, ctx: SystemContext) {
@@ -144,8 +147,11 @@ export class RemoteProvider implements AIProvider {
     return this.call('weekly_insights', { stats }, ctx, WeeklyInsightsSchema);
   }
 
-  chat(request: ChatRequest, ctx: SystemContext) {
-    return this.call('chat', request, ctx, ChatReplySchema);
+  async chat(request: ChatRequest, ctx: SystemContext) {
+    const reply = await this.call('chat', request, ctx, ChatReplySchema);
+    if (reply.kind !== 'goal_proposal') return reply;
+    const { meta: _meta, ...plan } = reply.plan;
+    return { ...reply, plan };
   }
 
   private async call<T>(task: RemoteTask, input: unknown, context: SystemContext | null, schema: z.ZodType<T>): Promise<T> {
