@@ -6,7 +6,7 @@
  *   npm run e2e -- ranks backup           solo algunos
  *   E2E_BASE=http://localhost:4173/ ...   reutiliza un servidor ya en marcha
  *
- * Requiere Playwright con Chromium (no es dependencia del proyecto: ver e2e/README.md).
+ * Requiere Playwright con Chromium instalado (ver e2e/README.md).
  */
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -36,7 +36,7 @@ function ping(url) {
 try {
   require.resolve('playwright');
 } catch {
-  fail('Falta Playwright. Instálalo con «npm i -D playwright && npx playwright install chromium» (ver e2e/README.md).');
+  fail('Falta Playwright. Ejecuta «npm install» y «npx playwright install chromium» (ver e2e/README.md).');
 }
 
 const selected = process.argv.slice(2);

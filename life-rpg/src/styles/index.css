@@ -279,7 +279,7 @@ html[data-motion="reduce"] *::after {
   }
   .btn:active:not(:disabled) { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-sm { min-height: 38px; padding: 0.4rem 0.8rem; font-size: 0.875rem; border-radius: 0.625rem; }
+  .btn-sm { min-height: 44px; padding: 0.4rem 0.8rem; font-size: 0.875rem; border-radius: 0.625rem; }
   .btn-lg { min-height: 52px; padding: 0.8rem 1.4rem; font-size: 1rem; }
   .btn-block { display: flex; width: 100%; }
   .btn-icon { min-width: 44px; padding: 0.5rem; }
@@ -351,7 +351,7 @@ html[data-motion="reduce"] *::after {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    min-height: 38px;
+    min-height: 44px;
     padding: 0.35rem 0.85rem;
     border-radius: 999px;
     border: 1px solid rgb(120 165 255 / 0.22);

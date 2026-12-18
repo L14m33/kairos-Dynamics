@@ -111,7 +111,7 @@ análisis.
   `data`, `forms`) para que se cacheen entre versiones, y Recharts solo se descarga al abrir el análisis de una
   skill.
 - Accesibilidad: hojas y overlay con foco atrapado y Escape, `aria-live` para THE SYSTEM y los avisos, objetivos
-  táctiles amplios (botones de 44 px; 38 px en los compactos y los chips), movimiento reducido según el sistema o la preferencia, y texto escalable. La revisión
+  táctiles amplios (todos los botones y chips miden al menos 44 px), movimiento reducido según el sistema o la preferencia, y texto escalable. La revisión
   con axe-core (WCAG 2.2 A/AA y buenas prácticas) sobre las pantallas principales no encontró incumplimientos.
 
 ## Pruebas

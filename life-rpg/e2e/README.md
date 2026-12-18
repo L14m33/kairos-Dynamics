@@ -14,13 +14,14 @@ cualquier error o aviso inesperado en la consola.
 
 ## Requisitos
 
-Playwright con Chromium **no** es dependencia del proyecto (para no descargar navegadores en cada
-instalación). Instálalo una vez:
+Playwright está en `devDependencies`. El navegador Chromium se instala una sola vez:
 
 ```bash
-npm i -D playwright
+npm install
 npx playwright install chromium
 ```
+
+Si el entorno ya trae Chromium (p. ej. una imagen con Playwright preinstalado), el paso de `install` no hace falta.
 
 ## Ejecutar
 
