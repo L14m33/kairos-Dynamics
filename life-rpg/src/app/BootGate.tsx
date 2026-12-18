@@ -3,6 +3,7 @@ import { DatabaseZap } from 'lucide-react';
 import { ensureBaseData } from '@/db/seed';
 import { renewRecurringQuests } from '@/services/questService';
 import { checkPendingRewards } from '@/services/rewardFlow';
+import { showRewards } from '@/state/rewardBus';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { errorMessage } from '@/lib/errors';
 
@@ -24,8 +25,10 @@ export function BootGate({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setState({ status: 'ready' });
         void navigator.storage?.persist?.().catch(() => undefined);
-        // Logros y Pruebas de Rango pendientes (p. ej. tras cambiar el ritmo de progresión). No retrasa el arranque.
-        void checkPendingRewards().catch((e: unknown) => console.warn('No se pudieron revisar las recompensas pendientes', e));
+        // Logros y Pruebas de Rango pendientes (p. ej. tras cambiar el ritmo de progresión): se celebran en el overlay. No retrasa el arranque.
+        void checkPendingRewards()
+          .then(showRewards)
+          .catch((e: unknown) => console.warn('No se pudieron revisar las recompensas pendientes', e));
         // Informe semanal automático (una vez por semana, con reglas locales). Carga diferida: no retrasa el arranque.
         void import('@/services/systemService')
           .then((m) => m.maybeAutoWeeklyReport())

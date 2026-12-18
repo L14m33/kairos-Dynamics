@@ -8,7 +8,6 @@ import { SKILLS } from '@/domain/skills';
 import { cn } from '@/lib/cn';
 import { addDays, formatLongDate, formatTime, isoToLocalDateKey, toLocalDateKey } from '@/lib/dates';
 import { formatNumber, formatXpGain } from '@/lib/format';
-import { truncate } from '@/lib/text';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { SkillBadge } from '@/components/game/SkillBadge';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +15,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { InlineLoading } from '@/components/ui/LoadingScreen';
 
 const PAGE = 40;
+const LINK = '-my-1 inline-block py-1 font-semibold text-arcane-300 underline decoration-arcane-400/40 underline-offset-2 hover:text-ink-100';
 type SourceFilter = 'all' | XPTransaction['sourceType'];
 
 const SOURCES: Array<{ value: SourceFilter; label: string }> = [
@@ -222,16 +222,20 @@ function LedgerRow({ tx, data }: { tx: XPTransaction; data: LedgerData }) {
           </span>
           {tx.questId ? (
             questTitle ? (
-              <Link to={`/quests/${tx.questId}`} className="underline decoration-arcane-400/40 underline-offset-2 hover:text-ink-200">
-                {truncate(questTitle, 48)}
+              <Link to={`/quests/${tx.questId}`} aria-label={`Ver misión «${questTitle}»`} className={LINK}>
+                Ver misión
               </Link>
             ) : (
               <span>misión eliminada</span>
             )
-          ) : logActivity ? (
-            <Link to={`/skills/${tx.skillId}`} className="underline decoration-arcane-400/40 underline-offset-2 hover:text-ink-200">
-              {truncate(logActivity, 48)}
-            </Link>
+          ) : tx.logId ? (
+            logActivity ? (
+              <Link to={`/skills/${tx.skillId}?tab=diario`} aria-label={`Ver diario «${logActivity}»`} className={LINK}>
+                Ver diario
+              </Link>
+            ) : (
+              <span>registro eliminado</span>
+            )
           ) : null}
           <span>
             {SKILLS[tx.skillId].name} · {formatTime(tx.createdAt)}
