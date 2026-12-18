@@ -23,6 +23,7 @@ const SystemPage = lazy(() => import('@/features/system/SystemPage'));
 const SkillsPage = lazy(() => import('@/features/skills/SkillsPage'));
 const SkillDetailPage = lazy(() => import('@/features/skills/SkillDetailPage'));
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage'));
+const XpHistoryPage = lazy(() => import('@/features/profile/XpHistoryPage'));
 
 export default function App() {
   return (
@@ -50,6 +51,7 @@ export default function App() {
                       <Route path="skills" element={<SkillsPage />} />
                       <Route path="skills/:skillId" element={<SkillDetailPage />} />
                       <Route path="profile" element={<ProfilePage />} />
+                      <Route path="profile/history" element={<XpHistoryPage />} />
                       <Route path="*" element={<NotFoundPage />} />
                     </Route>
                   </Route>

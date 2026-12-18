@@ -107,11 +107,10 @@ export function notificationFor(event: RewardEvent): NewMessage | null {
 }
 
 export async function postRewardNotifications(events: RewardEvent[]): Promise<void> {
-  const base = Date.now();
   const records = events
     .map(notificationFor)
     .filter((m): m is NewMessage => m !== null)
-    // Marcas de tiempo crecientes para conservar el orden en el canal.
-    .map((m, i) => SystemMessageSchema.parse({ id: uid(), createdAt: new Date(base + i).toISOString(), ...m }));
+    // Marcas de tiempo crecientes (compartidas con postMessage) para conservar el orden en el canal.
+    .map((m) => SystemMessageSchema.parse({ id: uid(), ...m, createdAt: nextStamp() }));
   if (records.length) await db.systemMessages.bulkAdd(records);
 }

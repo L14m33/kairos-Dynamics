@@ -216,6 +216,7 @@ export const RANK_TRIALS: Record<Exclude<Rank, 'E'>, TrialTemplate> = {
     evidence: [
       { kind: 'text', description: 'Memoria de la obra y su impacto (mínimo 1200 caracteres)', minChars: 1200 },
       { kind: 'link', description: 'Enlace a la obra compartida' },
+      { kind: 'any', description: 'Evidencia de que otras personas la usaron o comentaron (imagen, enlace o registro)' },
     ],
   },
 };

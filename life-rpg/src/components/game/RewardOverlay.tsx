@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -170,8 +171,13 @@ function EventRow({ event }: { event: RewardEvent }) {
   );
 }
 
+type TrialEvent = Extract<RewardEvent, { type: 'rank_trial_available' }>;
+
 function RewardDialog({ events, remaining }: { events: RewardEvent[]; remaining: number }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const trial = events.find((e): e is TrialEvent => e.type === 'rank_trial_available');
   const sound = useSound();
   const soundRef = useRef(sound);
   soundRef.current = sound;
@@ -191,8 +197,13 @@ function RewardDialog({ events, remaining }: { events: RewardEvent[]; remaining:
         e.preventDefault();
         dismissRewardBatch();
       } else if (e.key === 'Tab') {
+        // Trampa de foco: el Tab recorre solo los botones del diálogo.
         e.preventDefault();
-        buttonRef.current?.focus();
+        const buttons = Array.from(panelRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+        if (!buttons.length) return;
+        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const next = e.shiftKey ? (index <= 0 ? buttons.length - 1 : index - 1) : (index + 1) % buttons.length;
+        buttons[next]?.focus();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -227,6 +238,7 @@ function RewardDialog({ events, remaining }: { events: RewardEvent[]; remaining:
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       />
       <motion.div
+        ref={panelRef}
         className="holo holo-system hud-corners relative w-full max-w-md px-6 pb-6 pt-7 text-center"
         initial={{ scale: 0.92, y: 16, opacity: 0 }}
         animate={{ scale: 1, y: 0, opacity: 1 }}
@@ -285,6 +297,19 @@ function RewardDialog({ events, remaining }: { events: RewardEvent[]; remaining:
         <button ref={buttonRef} type="button" className="btn btn-primary btn-block btn-lg mt-6" onClick={dismissRewardBatch}>
           {remaining > 0 ? 'Siguiente' : 'Continuar'}
         </button>
+        {trial ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-block mt-3"
+            onClick={() => {
+              dismissRewardBatch();
+              navigate(`/quests/${trial.questId}`);
+            }}
+          >
+            <Swords size={18} aria-hidden />
+            Ver la prueba
+          </button>
+        ) : null}
       </motion.div>
     </motion.div>
   );

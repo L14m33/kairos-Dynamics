@@ -9,6 +9,7 @@ import {
   CircleCheck,
   ClipboardCheck,
   Clock,
+  Crown,
   ExternalLink,
   FileQuestion,
   FileText,
@@ -33,6 +34,7 @@ import {
 import { CATEGORY_INFO, DIFFICULTY_LABELS, EVALUATION_METHOD_LABELS, REQUIREMENT_KIND_LABELS, STATUS_INFO } from '@/domain/questLabels';
 import { acceptsEvidence, canDo, canResubmit, isEditable, requirementStates, type QuestAction } from '@/domain/questRules';
 import type { DailyLog, Evaluation, Evidence, EvidenceRequirement, Quest } from '@/domain/schemas';
+import { RANK_INFO } from '@/domain/ranks';
 import { SKILLS } from '@/domain/skills';
 import { addQuestEvidence, removeQuestEvidence, submissionStatus, transitionQuest } from '@/services/questService';
 import { useCelebrate } from '@/hooks/useCelebrate';
@@ -161,7 +163,7 @@ function QuestDetail({ data }: { data: QuestDetailData }) {
   return (
     <div className="page">
       <PageHeader
-        kicker={`[ ${CATEGORY_INFO[quest.category].name} QUEST ]`}
+        kicker={quest.rankTrial ? `[ RANK TRIAL ${quest.rankTrial} ]` : `[ ${CATEGORY_INFO[quest.category].name} QUEST ]`}
         title={quest.title}
         back="/quests"
         actions={editable ? <ButtonLink to={`/quests/${quest.id}/edit`} icon={Pencil} aria-label="Editar misión" /> : undefined}
@@ -184,6 +186,14 @@ function QuestDetail({ data }: { data: QuestDetailData }) {
               </p>
             </div>
           </div>
+          {quest.rankTrial ? (
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-gold-400/30 bg-gold-400/8 px-3 py-2 text-sm text-gold-300">
+              <Crown size={16} className="mt-0.5 shrink-0" aria-hidden />
+              <span>
+                Prueba de Rango {quest.rankTrial}: superarla te asciende al rango {quest.rankTrial} · {RANK_INFO[quest.rankTrial].title}.
+              </span>
+            </p>
+          ) : null}
           <p className="mt-3 text-[0.95rem] text-ink-50">{quest.objective}</p>
           {quest.description ? <p className="mt-2 whitespace-pre-line text-sm text-ink-300">{quest.description}</p> : null}
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">

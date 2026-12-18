@@ -66,6 +66,7 @@ export function QuestCard({ quest, goalTitle, completedBefore }: QuestCardProps)
         <SkillBadge skillId={quest.skillId} size="sm" />
         <div className="min-w-0 flex-1">
           <p className="font-hud text-xs font-semibold uppercase tracking-[0.14em] text-mystic-300">
+            {quest.rankTrial ? <span className="text-gold-300">Prueba de Rango {quest.rankTrial} · </span> : null}
             {category.name} · Dificultad {quest.difficulty}
           </p>
           <h3 className="mt-0.5 font-semibold leading-snug text-ink-50">{quest.title}</h3>

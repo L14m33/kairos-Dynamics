@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil } from 'lucide-react';
+import { History, Pencil } from 'lucide-react';
 import { db } from '@/db/db';
 import { usePlayer, useSettings } from '@/hooks/useData';
 import { usePlayerStats } from '@/hooks/usePlayerStats';
@@ -9,7 +9,7 @@ import { useProgress } from '@/state/progress';
 import { computeAchievementStats } from '@/services/achievementService';
 import { RANK_INFO } from '@/domain/ranks';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { PlayerAvatar } from '@/components/game/PlayerAvatar';
 import { formatLongDate } from '@/lib/dates';
@@ -63,9 +63,12 @@ export default function ProfilePage() {
           <Stat label="XP total" value={formatNumber(progress.totalXp)} />
           <Stat label="Skill Points" value={`${progress.skillPoints.available} / ${progress.skillPoints.earned}`} hint="disponibles / ganados" />
         </dl>
+        <ButtonLink to="/profile/history" variant="secondary" block icon={History} className="mt-3">
+          Historial de XP
+        </ButtonLink>
       </section>
 
-      <RankPanel progress={progress} stats={stats} />
+      <RankPanel progress={progress} />
       <AchievementsPanel unlocks={unlocks} stats={achievementStats} />
       <SystemSettingsPanel key={settings.createdAt} settings={settings} />
       <PreferencesPanel settings={settings} />
