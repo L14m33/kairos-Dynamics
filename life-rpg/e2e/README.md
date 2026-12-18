@@ -11,6 +11,7 @@ cualquier error o aviso inesperado en la consola.
 | `weekly-report` | El informe semanal automático se genera una sola vez por semana. |
 | `ranks` | Con los hitos del rango D cumplidos, la Prueba de Rango aparece al arrancar (overlay con trampa de foco, aviso en THE SYSTEM, sin duplicados), se acepta, se entrega con evidencia, se evalúa → RANK UP; historial de XP y filtros. |
 | `backup` | Restaurar en un dispositivo nuevo desde el despertar, rechazo de archivos manipulados, exportar, reiniciar con confirmación escrita, importar reemplazando datos (THE SYSTEM vuelve a modo local). |
+| `remote` | THE SYSTEM contra el proxy de referencia (`dist-proxy`, se empaqueta solo): CORS, «Probar conexión», plan generado por el proveedor, validado y etiquetado como IA, aceptar el plan, un rechazo del modelo que vuelve a modo local diciéndolo, y ninguna credencial en las peticiones del navegador. Solo el cliente de la API de Anthropic está simulado, dentro de la prueba. |
 
 ## Requisitos
 

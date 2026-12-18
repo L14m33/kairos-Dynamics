@@ -91,6 +91,9 @@ análisis.
   antes por un esquema.
 - **Respaldo**: si el proxy falla, la petición se resuelve en modo local y el mensaje lo dice
   («[ MODO LOCAL ] No se pudo usar el proveedor remoto: …»).
+- **Proxy de referencia** (`proxy/`, [proxy/README.md](../proxy/README.md)): servidor Node con el SDK oficial de
+  Claude. Importa los esquemas de `system/contract.ts` y los usa como salida estructurada, así que el contrato tiene
+  una sola fuente. Se empaqueta aparte (`npm run proxy:build` → `dist-proxy/`) y nunca entra en la build de la PWA.
 
 ## Copias de seguridad
 
@@ -118,6 +121,7 @@ análisis.
 
 - **Vitest** (`npm test`): reglas de dominio y servicios contra IndexedDB simulada (fake-indexeddb). Cubre el
   ledger sin duplicados, la evaluación, los límites del diario, los rangos, THE SYSTEM local y remoto (respuestas
-  inválidas, tiempos de espera, respaldo) y las copias de seguridad.
+  inválidas, tiempos de espera, respaldo), las copias de seguridad y el proxy de referencia (`proxy/__tests__`, con
+  el cliente del SDK simulado y una prueba de integración `RemoteProvider` ↔ servidor por HTTP).
 - **e2e** (`npm run e2e`): recorridos completos en Chromium contra la build de producción; ver
   [e2e/README.md](../e2e/README.md).

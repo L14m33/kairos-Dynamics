@@ -6,7 +6,8 @@ y cada avance hay que **demostrarlo** con evidencia y una evaluación antes de r
 
 Funciona por completo en tu dispositivo, sin cuenta y sin conexión. THE SYSTEM, el guía del juego, trabaja en
 **modo local** con reglas y plantillas propias, y lo indica siempre. Si quieres, puedes conectarlo a un proxy
-de IA propio. La app nunca contiene ni pide API keys, y nunca presenta como «IA» una respuesta que no lo es.
+de IA propio; en [proxy/](proxy/README.md) hay uno de referencia que usa Claude. La app nunca contiene ni pide API
+keys, y nunca presenta como «IA» una respuesta que no lo es.
 
 ## Qué incluye
 
@@ -53,6 +54,7 @@ npm run preview    # sirve la build (PWA instalable y sin conexión)
 | `npm run typecheck` | Comprobación de tipos de TypeScript. |
 | `npm run e2e` | Recorridos completos en navegador real contra la build ([e2e/README.md](e2e/README.md)). |
 | `npm run icons` | Regenera los iconos de la PWA. |
+| `npm run proxy:build` · `npm run proxy` | Empaqueta y arranca el proxy de referencia de THE SYSTEM con Claude ([proxy/README.md](proxy/README.md)). |
 
 La app usa rutas relativas y `HashRouter`, así que se puede servir desde cualquier carpeta de un hosting estático.
 
@@ -75,4 +77,5 @@ Zod, vite-plugin-pwa y Vitest.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): capas, modelo de datos, flujo de recompensas, THE SYSTEM, PWA y pruebas.
 - [docs/THE_SYSTEM.md](docs/THE_SYSTEM.md): modos de THE SYSTEM y protocolo `life-rpg.system/1` para conectar un proveedor de IA.
+- [proxy/README.md](proxy/README.md): proxy de referencia de THE SYSTEM con el SDK de Claude (puesta en marcha, configuración y seguridad).
 - [e2e/README.md](e2e/README.md): pruebas en navegador real.

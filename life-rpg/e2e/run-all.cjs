@@ -14,7 +14,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const FLOWS = ['quests', 'system', 'weekly-report', 'ranks', 'backup'];
+const FLOWS = ['quests', 'system', 'weekly-report', 'ranks', 'backup', 'remote'];
 const PORT = Number(process.env.E2E_PORT || 4173);
 
 function fail(message) {
@@ -45,6 +45,13 @@ if (unknown.length) fail(`Recorridos desconocidos: ${unknown.join(', ')}. Dispon
 const flows = selected.length ? selected : FLOWS;
 
 if (!fs.existsSync(path.join(ROOT, 'dist', 'index.html'))) fail('No hay build de producción. Ejecuta antes «npm run build».');
+
+if (flows.includes('remote')) {
+  console.log('▶ Empaquetando el proxy de referencia de THE SYSTEM…');
+  const vite = path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+  const proxy = spawnSync(process.execPath, [vite, 'build', '--config', 'proxy/vite.config.ts', '--logLevel', 'warn'], { cwd: ROOT, stdio: 'inherit' });
+  if (proxy.status !== 0) fail('No se pudo empaquetar el proxy.');
+}
 
 console.log('▶ Generando datos de prueba con los servicios de la app…');
 const vitest = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');

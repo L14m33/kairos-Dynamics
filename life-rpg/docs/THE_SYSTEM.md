@@ -57,7 +57,7 @@ El proxy responde siempre JSON con **uno** de estos sobres:
 { "error": "motivo legible (máx. 500 caracteres)", "refused": true }
 ```
 
-`refused: true` indica que el modelo rechazó la petición. Si el estado HTTP no es 2xx, el JSON no es válido o `result` no cumple el esquema de la tarea, la app responde en modo local y muestra el motivo.
+`refused: true` indica que el modelo rechazó la petición (el proxy de referencia lo devuelve con estado 200, porque el proxy funcionó). Si llega un sobre `error`, el estado HTTP no es 2xx, el JSON no es válido o `result` no cumple el esquema de la tarea, la app responde en modo local y muestra el motivo. `error` admite como máximo 500 caracteres.
 
 **CORS:** la app es una PWA en otro origen, así que el navegador envía una petición previa `OPTIONS`. El proxy debe responder con `Access-Control-Allow-Origin` (el origen de tu app), `Access-Control-Allow-Methods: POST` y `Access-Control-Allow-Headers: Content-Type`. No uses cookies: la app no las envía.
 
@@ -114,6 +114,20 @@ Con cada tarea (salvo `ping`) viaja un resumen acotado del jugador (`SystemConte
 - `recentLogs` (≤10): skill, fecha, actividad y aprendizaje recortado a 200 caracteres
 
 Nunca se envían evidencias, imágenes, reflexiones completas ni la configuración de la app.
+
+## Proxy de referencia
+
+[`proxy/`](../proxy/README.md) contiene una implementación completa de este protocolo con el SDK oficial de Claude (`claude-opus-5-5` por defecto):
+
+```bash
+ant auth login        # o ANTHROPIC_API_KEY en el entorno del servidor / proxy/.env
+npm run proxy:build && npm run proxy    # http://127.0.0.1:8787
+```
+
+- Reutiliza los esquemas de `src/system/contract.ts` como salida estructurada y valida la respuesta antes de devolverla.
+- Comprueba `stop_reason` antes de leer la respuesta y activa por defecto el respaldo en el servidor ante rechazos (`fallbacks: "default"`).
+- Aplica CORS por lista de orígenes, acepta peticiones sin origen solo desde la propia máquina, y limita tamaño y frecuencia.
+- `ping` comprueba credenciales y modelo sin generar tokens.
 
 ## Probar un proxy
 

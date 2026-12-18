@@ -5,3 +5,5 @@ dev-dist
 .vite
 coverage
 e2e/output
+dist-proxy
+proxy/.env

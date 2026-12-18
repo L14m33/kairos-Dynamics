@@ -38,7 +38,7 @@ export interface LocalDataSource {
 export const LOCAL_INFO: ProviderInfo = { kind: 'local', label: 'MODO LOCAL', ai: false };
 
 export const LOCAL_CHAT_TEXT =
-  'En modo local no converso libremente: no hay un proveedor de IA conectado y no voy a fingir que lo hay. Sí puedo convertir un objetivo en un plan (empieza con «Quiero…»), generar tu informe semanal, detectar skills descuidadas, analizar tus diarios, proponerte desafíos prácticos, crear exámenes de bancos verificados o de repaso de tus registros y recomendarte recursos.';
+  'En modo local no converso libremente: esta respuesta no la genera una IA y no voy a fingir que sí. Sí puedo convertir un objetivo en un plan (empieza con «Quiero…»), generar tu informe semanal, detectar skills descuidadas, analizar tus diarios, proponerte desafíos prácticos, crear exámenes de bancos verificados o de repaso de tus registros y recomendarte recursos.';
 
 /** La skill menos entrenada según el contexto (para desafíos sin skill indicada). */
 function weakestSkill(ctx: SystemContext): SkillId {
