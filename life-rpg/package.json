@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "description": "LIFE RPG — THE AWAKENING. Desarrollo personal como un RPG: misiones, diarios por habilidad, progresión y THE SYSTEM.",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -12,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "node e2e/run-all.cjs",
+    "e2e:fixtures": "vitest run --config e2e/fixtures/vitest.config.ts",
     "icons": "node scripts/generate-icons.cjs"
   },
   "dependencies": {

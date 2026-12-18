@@ -132,9 +132,9 @@ export function SkillHistoryTab({ skillId, journal, onNew, onOpen }: SkillHistor
       ) : (
         groups.map((group) => (
           <section key={group.key} aria-labelledby={`month-${group.key}`}>
-            <h3 id={`month-${group.key}`} className="hud-label mb-2">
+            <h2 id={`month-${group.key}`} className="hud-label mb-2">
               {group.label}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               {group.logs.map((log) => (
                 <li key={log.id}>

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, ArrowRight, Cpu, HardDrive, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Cpu, HardDrive, ShieldCheck, Sparkles, Upload } from 'lucide-react';
 import type { Avatar } from '@/domain/schemas';
 import { usePlayer, useReduceMotion } from '@/hooks/useData';
 import { awakenPlayer } from '@/services/playerService';
@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/Toast';
 import { AvatarPicker } from '@/components/game/AvatarPicker';
 import { PlayerAvatar } from '@/components/game/PlayerAvatar';
 import { SystemSigil } from '@/components/icons';
+import { ImportBackupSheet } from '@/features/backup/ImportBackupSheet';
 
 const BOOT_LINES = [
   '> Escaneando entorno…',
@@ -47,6 +48,7 @@ function AwakeningFlow() {
   const [avatar, setAvatar] = useState<Avatar>({ sigil: 'eye', hue: 222 });
   const [sound, setSound] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const form = useForm<IdentityValues>({
     resolver: zodResolver(IdentitySchema),
     defaultValues: { name: '', title: '' },
@@ -77,7 +79,7 @@ function AwakeningFlow() {
       <AnimatePresence mode="wait" initial={false}>
         {step === 'boot' ? (
           <Fade key="boot">
-            <BootStep onAccept={() => setStep('identity')} />
+            <BootStep onAccept={() => setStep('identity')} onRestore={() => setRestoring(true)} />
           </Fade>
         ) : step === 'identity' ? (
           <Fade key="identity">
@@ -165,6 +167,7 @@ function AwakeningFlow() {
           </Fade>
         )}
       </AnimatePresence>
+      <ImportBackupSheet open={restoring} onClose={() => setRestoring(false)} replacing={false} />
     </main>
   );
 }
@@ -205,7 +208,7 @@ function InfoRow({ icon: Icon, title, children }: { icon: typeof Cpu; title: str
   );
 }
 
-function BootStep({ onAccept }: { onAccept: () => void }) {
+function BootStep({ onAccept, onRestore }: { onAccept: () => void; onRestore: () => void }) {
   const reduce = useReduceMotion();
   const [shown, setShown] = useState(reduce ? BOOT_LINES.length : 0);
   const done = shown >= BOOT_LINES.length;
@@ -220,6 +223,8 @@ function BootStep({ onAccept }: { onAccept: () => void }) {
     <div className="flex flex-1 flex-col justify-center py-8">
       <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
         <SystemSigil size={64} strokeWidth={1.6} className="animate-pulse-glow text-aether-400 drop-shadow-[0_0_18px_rgb(63_216_255/0.8)]" aria-hidden />
+        {/* Mientras se muestra la secuencia de arranque, el título visual está oculto: los lectores de pantalla tienen este. */}
+        {done ? null : <h1 className="sr-only">LIFE RPG · The Awakening</h1>}
         <p className="system-banner mt-5 text-sm">[ SYSTEM INITIALIZATION ]</p>
         <div className="mt-4 min-h-[6.5rem] w-full text-left font-hud text-sm text-arcane-200" aria-live="polite">
           {BOOT_LINES.slice(0, shown).map((line, i) => (
@@ -243,6 +248,9 @@ function BootStep({ onAccept }: { onAccept: () => void }) {
           </p>
           <Button variant="primary" size="lg" block className="mt-7" onClick={onAccept} disabled={!done} tabIndex={done ? 0 : -1}>
             Aceptar el despertar
+          </Button>
+          <Button variant="ghost" block icon={Upload} className="mt-2" onClick={onRestore} disabled={!done} tabIndex={done ? 0 : -1}>
+            Restaurar una copia de seguridad
           </Button>
         </motion.div>
       </div>

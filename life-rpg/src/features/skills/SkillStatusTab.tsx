@@ -77,6 +77,7 @@ function SubSkillRow({ sp, available, onEdit }: { sp: SubSkillProgress; availabl
   const { subSkill, xp, next } = sp;
   const enoughPoints = !!next && available >= next.cost;
   const canUpgrade = sp.xpReady && enoughPoints;
+  const upgradeText = canUpgrade && next ? `Subir a ${SUBSKILL_TIER_NAMES[subSkill.tier + 1]}` : !sp.xpReady ? 'Falta XP' : 'Faltan SP';
 
   const upgrade = async () => {
     setBusy(true);
@@ -131,9 +132,9 @@ function SubSkillRow({ sp, available, onEdit }: { sp: SubSkillProgress; availabl
               disabled={!canUpgrade}
               loading={busy}
               onClick={() => void upgrade()}
-              aria-label={`Subir ${subSkill.name} a ${SUBSKILL_TIER_NAMES[subSkill.tier + 1]}`}
+              aria-label={`${upgradeText}: ${subSkill.name}`}
             >
-              {canUpgrade ? `Subir a ${SUBSKILL_TIER_NAMES[subSkill.tier + 1]}` : !sp.xpReady ? 'Falta XP' : 'Faltan SP'}
+              {upgradeText}
             </Button>
           </div>
         </div>

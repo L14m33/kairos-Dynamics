@@ -19,6 +19,7 @@ import { RankPanel } from './RankPanel';
 import { AchievementsPanel } from './AchievementsPanel';
 import { PreferencesPanel } from './PreferencesPanel';
 import { SystemSettingsPanel } from './SystemSettingsPanel';
+import { DataPanel } from './DataPanel';
 
 export default function ProfilePage() {
   const player = usePlayer();
@@ -72,6 +73,7 @@ export default function ProfilePage() {
       <AchievementsPanel unlocks={unlocks} stats={achievementStats} />
       <SystemSettingsPanel key={settings.createdAt} settings={settings} />
       <PreferencesPanel settings={settings} />
+      <DataPanel />
 
       <EditProfileSheet open={editing} onClose={() => setEditing(false)} player={player} />
     </div>

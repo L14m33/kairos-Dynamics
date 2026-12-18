@@ -96,11 +96,11 @@ export default function HomePage() {
           </p>
         </div>
 
-        <dl className="mt-4 grid grid-cols-3 divide-x divide-arcane-400/15 rounded-xl border border-arcane-400/15 bg-void-950/40 text-center">
+        <ul className="mt-4 grid grid-cols-3 divide-x divide-arcane-400/15 rounded-xl border border-arcane-400/15 bg-void-950/40 text-center">
           <StatTile label="Skill Points" value={progress.skillPoints.available} to="/skills" />
           <StatTile label="Misiones" value={stats?.completedQuests ?? 0} to="/quests" />
           <StatTile label="Días activos" value={stats?.activeDays ?? 0} to="/profile" />
-        </dl>
+        </ul>
       </section>
 
       {/* Mensaje destacado de THE SYSTEM */}
@@ -261,7 +261,7 @@ function QuickJournal() {
                   setSkillId(s.id);
                   setOpen(true);
                 }}
-                aria-label={`Registrar en ${s.name}${got ? ' (XP de hoy obtenida)' : ''}`}
+                aria-label={`${s.label}: registrar en el diario de ${s.name}${got ? ' (XP de hoy obtenida)' : ''}`}
                 className="flex w-full flex-col items-center gap-1.5 rounded-xl border border-arcane-400/15 bg-void-900/40 px-1 py-2.5 transition-colors hover:border-arcane-400/40 hover:bg-arcane-500/8"
               >
                 <span className="relative">
@@ -283,10 +283,12 @@ function QuickJournal() {
 
 function StatTile({ label, value, to }: { label: string; value: number; to: string }) {
   return (
-    <Link to={to} className="block px-2 py-2.5 transition-colors first:rounded-l-xl last:rounded-r-xl hover:bg-arcane-500/10">
-      <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">{label}</dt>
-      <dd className="mt-0.5 text-xl font-semibold text-ink-50">{formatNumber(value)}</dd>
-    </Link>
+    <li className="first:rounded-l-xl last:rounded-r-xl">
+      <Link to={to} className="block rounded-[inherit] px-2 py-2.5 transition-colors hover:bg-arcane-500/10">
+        <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-ink-400">{label}</span>
+        <span className="mt-0.5 block text-xl font-semibold text-ink-50">{formatNumber(value)}</span>
+      </Link>
+    </li>
   );
 }
 

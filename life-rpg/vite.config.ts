@@ -49,7 +49,20 @@ export default defineConfig({
   ],
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 500,
+    rolldownOptions: {
+      output: {
+        // Librerías en chunks propios: se cachean entre versiones de la app y se descargan en paralelo.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/, priority: 40 },
+            { name: 'motion', test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/, priority: 30 },
+            { name: 'data', test: /node_modules[\\/](dexie|dexie-react-hooks|zod|@zod)[\\/]/, priority: 30 },
+            { name: 'forms', test: /node_modules[\\/](react-hook-form|@hookform)[\\/]/, priority: 30 },
+          ],
+        },
+      },
+    },
   },
   server: { host: true },
   preview: { host: true },

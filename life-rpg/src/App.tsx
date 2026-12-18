@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { SettingsRoot } from '@/components/layout/SettingsRoot';
 import { AppShell } from '@/components/layout/AppShell';
 import { RewardOverlay } from '@/components/game/RewardOverlay';
+import { PwaUpdatePrompt } from '@/app/PwaUpdatePrompt';
 import { BootGate } from '@/app/BootGate';
 import { RequirePlayer } from '@/app/RequirePlayer';
 import { ProgressProvider } from '@/state/progress';
@@ -58,6 +59,7 @@ export default function App() {
                 </Routes>
                 </Suspense>
                 <RewardOverlay />
+                <PwaUpdatePrompt />
               </ProgressProvider>
             </BootGate>
           </SettingsRoot>
