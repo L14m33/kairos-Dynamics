@@ -5,6 +5,7 @@ import { nowIso } from '@/lib/dates';
 import { checkAchievements } from './achievementService';
 import type { RewardEvent } from './events';
 import { postMessage } from './messageService';
+import { seedTutorialQuests } from './tutorialQuests';
 
 export interface AwakenInput {
   name: string;
@@ -35,9 +36,11 @@ export async function awakenPlayer(input: AwakenInput): Promise<RewardEvent[]> {
       'Desde ahora tus objetivos se convertirán en misiones, y cada actividad que registres en tus diarios hará crecer tus ocho estadísticas. ' +
       'La experiencia solo se obtiene con evidencia y evaluación: aquí no existen atajos.\n\n' +
       'THE SYSTEM opera en MODO LOCAL: mis respuestas se generan con reglas dentro de este dispositivo, sin inteligencia artificial conectada. ' +
-      'Escribe un objetivo, por ejemplo «Quiero mejorar mi inglés y alcanzar un nivel B2», y lo convertiré en un plan de misiones.',
+      'Escribe un objetivo, por ejemplo «Quiero mejorar mi inglés y alcanzar un nivel B2», y lo convertiré en un plan de misiones.\n\n' +
+      'Dejé tres misiones de iniciación en tu tablero de QUESTS. Acéptalas cuando estés listo.',
     source: 'app',
   });
+  await seedTutorialQuests();
 
   const achievements = await checkAchievements();
   return [{ type: 'awakening', name: player.name }, ...achievements.map((a) => ({ type: 'achievement' as const, achievementId: a.id }))];

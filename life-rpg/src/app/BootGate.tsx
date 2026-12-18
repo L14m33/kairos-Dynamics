@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { DatabaseZap } from 'lucide-react';
 import { ensureBaseData } from '@/db/seed';
+import { renewRecurringQuests } from '@/services/questService';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { errorMessage } from '@/lib/errors';
 
@@ -16,6 +17,8 @@ export function BootGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     ensureBaseData()
+      // Abre el ciclo nuevo de las misiones diarias y semanales; si falla, la app sigue funcionando.
+      .then(() => renewRecurringQuests().catch((e: unknown) => console.warn('No se pudieron renovar las misiones recurrentes', e)))
       .then(() => {
         if (cancelled) return;
         setState({ status: 'ready' });

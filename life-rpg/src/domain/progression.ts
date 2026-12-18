@@ -45,6 +45,25 @@ export const PROGRESSION = {
   subSkillTierXp: [40, 120, 300, 600],
   /** Skill Points que cuesta subir a cada tier (1–4). */
   subSkillTierCost: [1, 2, 3, 4],
+  /** Peso del examen en la nota final cuando la misión tiene preguntas (el resto es la rúbrica). */
+  examWeight: 0.7,
+  defaultPassThreshold: 70,
+  /** Una respuesta abierta necesita al menos estos caracteres para puntuar sus puntos clave. */
+  openAnswerMinChars: 20,
+  /** Tras no superar una misión con examen, horas de espera para reintentarlo (tiempo para estudiar). */
+  examRetryCooldownHours: 12,
+  /** Evidencias mínimas según la dificultad (un examen cuenta como una). */
+  minEvidenceByDifficulty: { E: 1, D: 1, C: 1, B: 2, A: 2, S: 3 } as Record<Rank, number>,
+  /**
+   * Repetir casi la misma misión (título ≥ 80 % similar, misma skill) dentro de
+   * 7 días rinde menos: 50 % la segunda vez y 25 % desde la tercera.
+   */
+  questRepeatSimilarity: 0.8,
+  questRepeatWindowDays: 7,
+  questRepeatFactors: [1, 0.5, 0.25],
+  /** Límites de evidencias por misión y ciclo, y por requisito. */
+  maxEvidencePerQuest: 20,
+  maxEvidencePerRequirement: 5,
 } as const;
 
 export const SUBSKILL_TIER_NAMES = ['Sin entrenar', 'Iniciado', 'Adepto', 'Experto', 'Maestro'] as const;

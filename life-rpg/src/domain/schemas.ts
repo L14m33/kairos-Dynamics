@@ -373,6 +373,8 @@ export const EvaluationSchema = z.object({
   passed: z.boolean(),
   feedback: z.string().max(2000),
   xpGranted: z.number().int().min(0),
+  /** Huellas de las evidencias evaluadas: para reintentar hace falta evidencia distinta. */
+  evidenceFingerprints: z.array(z.string().min(1).max(64)).max(40).optional(),
   createdAt: IsoDateTimeSchema,
 });
 export type Evaluation = z.infer<typeof EvaluationSchema>;
