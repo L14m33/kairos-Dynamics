@@ -4,6 +4,7 @@ import { SKILL_ICONS } from '@/components/icons';
 import { cn } from '@/lib/cn';
 
 const SIZES = {
+  xs: { box: 'size-6 rounded-md', icon: 14 },
   sm: { box: 'size-9 rounded-lg', icon: 18 },
   md: { box: 'size-11 rounded-xl', icon: 22 },
   lg: { box: 'size-16 rounded-2xl', icon: 32 },

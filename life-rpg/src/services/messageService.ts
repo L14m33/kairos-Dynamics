@@ -11,8 +11,22 @@ import type { RewardEvent } from './events';
 
 export type NewMessage = Omit<SystemMessage, 'id' | 'createdAt'> & { createdAt?: string };
 
+let lastStamp = '';
+
+/**
+ * Marca de tiempo estrictamente creciente dentro de la pestaña: el canal se ordena
+ * por createdAt y dos mensajes en el mismo milisegundo (p. ej. una ráfaga de
+ * notificaciones) no deben aparecer en orden aleatorio.
+ */
+function nextStamp(): string {
+  let stamp = nowIso();
+  if (stamp <= lastStamp) stamp = new Date(Date.parse(lastStamp) + 1).toISOString();
+  lastStamp = stamp;
+  return stamp;
+}
+
 export async function postMessage(message: NewMessage): Promise<SystemMessage> {
-  const record = SystemMessageSchema.parse({ id: uid(), createdAt: nowIso(), ...message });
+  const record = SystemMessageSchema.parse({ id: uid(), ...message, createdAt: message.createdAt ?? nextStamp() });
   await db.systemMessages.add(record);
   return record;
 }

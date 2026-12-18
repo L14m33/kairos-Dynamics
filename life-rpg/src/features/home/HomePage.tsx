@@ -294,7 +294,7 @@ function ModeBadge({ mode }: { mode: 'local' | 'remote' }) {
   return mode === 'local' ? (
     <span className="badge text-warn-300">Modo local</span>
   ) : (
-    <span className="badge text-success-300">IA conectada</span>
+    <span className="badge text-success-300">IA remota</span>
   );
 }
 

@@ -23,6 +23,10 @@ export function BootGate({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setState({ status: 'ready' });
         void navigator.storage?.persist?.().catch(() => undefined);
+        // Informe semanal automático (una vez por semana, con reglas locales). Carga diferida: no retrasa el arranque.
+        void import('@/services/systemService')
+          .then((m) => m.maybeAutoWeeklyReport())
+          .catch((e: unknown) => console.warn('No se pudo generar el informe semanal automático', e));
       })
       .catch((e: unknown) => {
         if (!cancelled) setState({ status: 'error', message: errorMessage(e) });
