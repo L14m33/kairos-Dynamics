@@ -14,6 +14,11 @@ import NotFoundPage from '@/features/NotFoundPage';
 
 const AwakeningPage = lazy(() => import('@/features/onboarding/AwakeningPage'));
 const QuestsPage = lazy(() => import('@/features/quests/QuestsPage'));
+const QuestEditorPage = lazy(() => import('@/features/quests/QuestEditorPage'));
+const QuestDetailPage = lazy(() => import('@/features/quests/QuestDetailPage'));
+const QuestEvaluatePage = lazy(() => import('@/features/quests/QuestEvaluatePage'));
+const GoalEditorPage = lazy(() => import('@/features/quests/goals/GoalEditorPage'));
+const GoalDetailPage = lazy(() => import('@/features/quests/goals/GoalDetailPage'));
 const SystemPage = lazy(() => import('@/features/system/SystemPage'));
 const SkillsPage = lazy(() => import('@/features/skills/SkillsPage'));
 const SkillDetailPage = lazy(() => import('@/features/skills/SkillDetailPage'));
@@ -34,6 +39,13 @@ export default function App() {
                     <Route element={<AppShell />}>
                       <Route index element={<HomePage />} />
                       <Route path="quests" element={<QuestsPage />} />
+                      <Route path="quests/new" element={<QuestEditorPage />} />
+                      <Route path="quests/goals/new" element={<GoalEditorPage />} />
+                      <Route path="quests/goals/:goalId" element={<GoalDetailPage />} />
+                      <Route path="quests/goals/:goalId/edit" element={<GoalEditorPage />} />
+                      <Route path="quests/:questId" element={<QuestDetailPage />} />
+                      <Route path="quests/:questId/edit" element={<QuestEditorPage />} />
+                      <Route path="quests/:questId/evaluate" element={<QuestEvaluatePage />} />
                       <Route path="system" element={<SystemPage />} />
                       <Route path="skills" element={<SkillsPage />} />
                       <Route path="skills/:skillId" element={<SkillDetailPage />} />

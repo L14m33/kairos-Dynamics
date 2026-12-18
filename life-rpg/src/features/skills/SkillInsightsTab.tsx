@@ -1,10 +1,18 @@
-import { useMemo } from 'react';
-import { CircleCheck, Info, Lightbulb, MessageCircleQuestionMark, ScanSearch, ScrollText, TriangleAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { CircleCheck, ExternalLink, Info, Lightbulb, MessageCircleQuestionMark, Pencil, Plus, ScanSearch, ScrollText, TriangleAlert } from 'lucide-react';
+import { db } from '@/db/db';
+import type { QuestDraft } from '@/domain/questDraft';
+import { createQuestFromDraft } from '@/services/questService';
+import { useToast } from '@/components/ui/Toast';
+import { errorMessage } from '@/lib/errors';
+import { normalizeText } from '@/lib/text';
 import { buildSkillInsights, type InsightPattern } from '@/domain/insights';
 import type { SkillId } from '@/domain/schemas';
 import { SKILLS } from '@/domain/skills';
 import { Panel } from '@/components/ui/Panel';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { QuestDraftCard } from '@/features/quests/QuestDraftCard';
 import type { SkillJournal } from '@/features/journal/useJournal';
 import { formatShortDate, toLocalDateKey } from '@/lib/dates';
@@ -24,7 +32,46 @@ const TONES: Record<InsightPattern['tone'], { icon: typeof Info; className: stri
 };
 
 /** E. SYSTEM INSIGHTS: análisis local por reglas de los registros de la skill. */
+/** Añade una sugerencia al tablero (validada por esquema) o la abre en el editor para personalizarla. */
+function SuggestionActions({ draft, existing }: { draft: QuestDraft; existing?: string }) {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  if (existing) {
+    return (
+      <ButtonLink to={`/quests/${existing}`} size="sm" variant="secondary" icon={ExternalLink}>
+        Ya está en tu tablero
+      </ButtonLink>
+    );
+  }
+  const add = async () => {
+    setBusy(true);
+    try {
+      const { quest } = await createQuestFromDraft(draft, { origin: 'system_local', announce: true });
+      toast.push({ tone: 'system', title: '[ QUEST GENERATED ]', message: `«${quest.title}» está disponible en tu tablero.` });
+    } catch (e) {
+      toast.push({ tone: 'error', title: 'No se pudo añadir la misión', message: errorMessage(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Button size="sm" variant="primary" icon={Plus} loading={busy} onClick={add}>
+        Añadir al tablero
+      </Button>
+      <Button size="sm" variant="ghost" icon={Pencil} onClick={() => navigate('/quests/new', { state: { draft } })}>
+        Personalizar
+      </Button>
+    </>
+  );
+}
+
 export function SkillInsightsTab({ skillId, journal, onNew, onOpen }: SkillInsightsTabProps) {
+  const openByTitle = useLiveQuery(async () => {
+    const quests = await db.quests.where('skillId').equals(skillId).toArray();
+    return new Map(quests.filter((q) => q.status !== 'archived' && q.status !== 'rejected').map((q) => [normalizeText(q.title), q.id]));
+  }, [skillId]);
   const skill = SKILLS[skillId];
   const insights = useMemo(
     () => buildSkillInsights({ skill, logs: journal.logs, subSkills: journal.subSkills, today: toLocalDateKey() }),
@@ -101,7 +148,7 @@ export function SkillInsightsTab({ skillId, journal, onNew, onOpen }: SkillInsig
         <p className="mb-3 text-sm text-ink-400">Propuestas basadas en tus registros. La XP solo se otorga al aprobar su evaluación con evidencia.</p>
         <div className="space-y-3">
           {insights.suggestions.map((draft) => (
-            <QuestDraftCard key={draft.title} draft={draft} />
+            <QuestDraftCard key={draft.title} draft={draft} actions={<SuggestionActions draft={draft} existing={openByTitle?.get(normalizeText(draft.title))} />} />
           ))}
         </div>
       </Panel>

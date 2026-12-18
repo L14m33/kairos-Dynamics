@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Activity, ArrowRight, ChartNoAxesColumn, CircleCheck, CircleX, NotebookPen, ScrollText, Trophy } from 'lucide-react';
+import { Activity, ArrowRight, ChartNoAxesColumn, CircleCheck, CircleX, NotebookPen, ScrollText, Swords, Trophy } from 'lucide-react';
 import type { SkillId } from '@/domain/schemas';
 import { db } from '@/db/db';
 import { usePlayer, useSettings } from '@/hooks/useData';
@@ -22,7 +22,7 @@ import { RankEmblem } from '@/components/game/RankEmblem';
 import { SkillMeterList } from '@/components/game/SkillMeterList';
 import { SkillBadge } from '@/components/game/SkillBadge';
 import { SystemSigil } from '@/components/icons';
-import { formatLongDate, formatRelative, nowIso } from '@/lib/dates';
+import { formatDeadline, formatLongDate, formatRelative, nowIso } from '@/lib/dates';
 import { formatNumber, formatXpGain } from '@/lib/format';
 import { truncate } from '@/lib/text';
 import { cn } from '@/lib/cn';
@@ -119,6 +119,8 @@ export default function HomePage() {
         </ButtonLink>
       </Panel>
 
+      <ActiveQuests />
+
       <QuickJournal />
 
       {/* Las 8 estadísticas */}
@@ -149,6 +151,85 @@ export default function HomePage() {
         )}
       </Panel>
     </div>
+  );
+}
+
+const ACTIVE_ORDER: Record<string, number> = { submitted: 0, in_progress: 1, accepted: 2 };
+
+/** Misiones activas: lo que hay que hacer hoy, con el siguiente paso de cada una. */
+function ActiveQuests() {
+  const data = useLiveQuery(async () => {
+    const [active, available] = await Promise.all([
+      db.quests.where('status').anyOf(['accepted', 'in_progress', 'submitted']).toArray(),
+      db.quests.where('status').equals('available').count(),
+    ]);
+    active.sort(
+      (a, b) =>
+        ACTIVE_ORDER[a.status]! - ACTIVE_ORDER[b.status]! ||
+        (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999') ||
+        b.updatedAt.localeCompare(a.updatedAt),
+    );
+    return { active, available };
+  }, []);
+  if (!data) return null;
+  const { active, available } = data;
+  return (
+    <Panel
+      title="Misiones activas"
+      icon={Swords}
+      action={
+        <Link to="/quests" className="text-sm font-semibold text-arcane-300 hover:text-arcane-200">
+          Ver tablero
+        </Link>
+      }
+    >
+      {active.length === 0 ? (
+        <div className="text-sm text-ink-300">
+          <p>No tienes misiones activas.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {available > 0 ? (
+              <ButtonLink to="/quests?status=available" variant="secondary" size="sm">
+                Ver disponibles ({available})
+              </ButtonLink>
+            ) : null}
+            <ButtonLink to="/quests/new" variant="secondary" size="sm">
+              Crear misión
+            </ButtonLink>
+          </div>
+        </div>
+      ) : (
+        <ul className="-my-1 divide-y divide-arcane-400/10">
+          {active.slice(0, 4).map((q) => {
+            const next =
+              q.status === 'submitted'
+                ? { text: 'Pendiente de evaluar', tone: 'text-warn-300' }
+                : q.status === 'in_progress'
+                  ? { text: 'En curso · reúne la evidencia', tone: 'text-aether-300' }
+                  : q.pausedAt
+                    ? { text: 'En pausa', tone: 'text-ink-400' }
+                    : { text: 'Por empezar', tone: 'text-arcane-200' };
+            const deadline = q.deadline ? formatDeadline(q.deadline) : null;
+            return (
+              <li key={q.id}>
+                <Link to={`/quests/${q.id}`} className="flex items-center gap-3 py-2.5">
+                  <SkillBadge skillId={q.skillId} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-ink-50">{q.title}</span>
+                    <span className="block truncate text-xs">
+                      <span className={next.tone}>{next.text}</span>
+                      {q.recurrence !== 'none' ? <span className="text-ink-400"> · {q.recurrence === 'daily' ? 'diaria' : 'semanal'}</span> : null}
+                      {deadline ? <span className={deadline.tone === 'late' ? 'text-danger-300' : deadline.tone === 'soon' ? 'text-warn-300' : 'text-ink-400'}> · {deadline.text}</span> : null}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-hud text-xs font-semibold text-aether-300">{q.xpReward} XP</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {active.length > 4 ? <p className="mt-2 text-xs text-ink-400">Y {active.length - 4} más en el tablero.</p> : null}
+    </Panel>
   );
 }
 
