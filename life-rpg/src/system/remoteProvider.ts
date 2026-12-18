@@ -170,7 +170,8 @@ export class RemoteProvider implements AIProvider {
       });
     } catch (e) {
       if (controller.signal.aborted) throw new ProviderError(`el proveedor no respondió en ${Math.round(this.timeoutMs / 1000)} s`, 'timeout');
-      throw new ProviderError(`no se pudo conectar con el proxy (${e instanceof Error ? e.message : 'error de red'})`, 'network');
+      // El texto del navegador («Failed to fetch», «Load failed»…) no ayuda: se explica qué revisar.
+      throw new ProviderError('no se pudo conectar con el proxy (revisa la URL, que el servidor esté en marcha y que permita CORS para esta app)', 'network');
     } finally {
       clearTimeout(timer);
     }

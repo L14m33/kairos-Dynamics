@@ -285,7 +285,7 @@ export default function SystemPage() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onKeyDown}
                 enterKeyHint="send"
-                placeholder={mode === 'local' ? 'Describe un objetivo o pide algo (modo local)' : 'Escribe a THE SYSTEM…'}
+                placeholder={mode === 'local' ? 'Escribe un objetivo…' : 'Escribe a THE SYSTEM…'}
                 className={cn('field-input min-h-0 flex-1 resize-none py-2.5 leading-snug', 'h-11 max-h-32')}
               />
               <Button type="submit" variant="primary" icon={SendHorizontal} aria-label="Enviar" disabled={!input.trim() || busy} loading={busy} />

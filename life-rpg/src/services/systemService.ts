@@ -545,6 +545,6 @@ export async function testRemoteConnection(endpoint: string, timeoutMs: number):
     const details = [pong.provider, pong.model].filter(Boolean).join(' · ');
     return { ok: true, message: `Conexión correcta con ${provider.info.label.replace('IA remota · ', '')}${details ? ` (${truncate(details, 80)})` : ''}.` };
   } catch (e) {
-    return { ok: false, message: e instanceof ProviderError ? `No se pudo conectar: ${truncate(e.message, 200)}.` : errorMessage(e) };
+    return { ok: false, message: e instanceof ProviderError ? `La prueba falló: ${truncate(e.message, 200)}.` : errorMessage(e) };
   }
 }
