@@ -73,7 +73,7 @@ function Evaluation({ data }: { data: QuestDetailData }) {
   const [result, setResult] = useState<EvaluateResult | null>(null);
 
   const steps: Step[] = [...(questions.length ? (['questions'] as Step[]) : []), ...(openQuestions.length ? (['check'] as Step[]) : []), 'rubric', 'result'];
-  const stepLabels: Record<Step, string> = { questions: 'Preguntas', check: 'Autocomprobación', rubric: 'Rúbrica', result: 'Resultado' };
+  const stepLabels: Record<Step, string> = { questions: 'Preguntas', check: 'Revisión', rubric: 'Rúbrica', result: 'Resultado' };
   const go = (next: Step) => {
     setError(null);
     setStep(next);
@@ -211,14 +211,14 @@ function Evaluation({ data }: { data: QuestDetailData }) {
                     value={levels[c.id] ?? ('' as CriterionLevel)}
                     onChange={(v) => setLevels((l) => ({ ...l, [c.id]: v }))}
                     className="mt-3 grid grid-cols-3 gap-2"
-                    itemClassName="chip justify-center px-2"
+                    itemClassName="chip min-h-14 flex-col justify-center gap-1 rounded-xl px-1.5 py-2 text-center text-xs leading-tight whitespace-normal"
                     choices={LEVELS.map((l) => ({
                       value: l.value,
                       label: l.label,
                       render: () => (
                         <>
-                          <l.icon size={16} className={cn('shrink-0', l.iconClass)} aria-hidden />
-                          <span className="truncate">{l.label}</span>
+                          <l.icon size={18} className={cn('shrink-0', l.iconClass)} aria-hidden />
+                          <span>{l.label}</span>
                         </>
                       ),
                     }))}

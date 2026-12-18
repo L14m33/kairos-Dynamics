@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Controller, useFieldArray, useForm, useWatch, type Control, type UseFormRegister } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -309,6 +309,12 @@ function QuestForm({ initial, quest, origin = 'manual' }: { initial: FormValues;
   const requirements = useFieldArray({ control, name: 'evidenceRequirements' });
   const questions = useFieldArray({ control, name: 'questions' });
 
+  // Un aviso general deja de valer en cuanto el jugador vuelve a editar el formulario.
+  useEffect(() => {
+    const subscription = form.watch(() => setError(null));
+    return () => subscription.unsubscribe();
+  }, [form]);
+
   const [skillId, category, difficulty, minutes, watchedReqs, watchedQuestions, watchedCriteria, accept] = useWatch({
     control,
     name: ['skillId', 'category', 'difficulty', 'estimatedMinutes', 'evidenceRequirements', 'questions', 'criteria', 'accept'],
@@ -398,19 +404,32 @@ function QuestForm({ initial, quest, origin = 'manual' }: { initial: FormValues;
               options={SKILL_LIST.map((s) => ({ value: s.id, label: `${s.name} · ${s.label}` }))}
               {...register('skillId', { onChange: () => setValue('subSkillId', '') })}
             />
-            <SelectField
-              label="Subhabilidad"
-              placeholder="Sin subhabilidad"
-              options={(lookups?.subSkills ?? []).map((s) => ({ value: s.id, label: s.name }))}
-              {...register('subSkillId')}
+            {/* Controlados: sus opciones llegan después del primer render y el valor inicial debe verse al cargar. */}
+            <Controller
+              control={control}
+              name="subSkillId"
+              render={({ field }) => (
+                <SelectField
+                  label="Subhabilidad"
+                  placeholder="Sin subhabilidad"
+                  options={(lookups?.subSkills ?? []).map((s) => ({ value: s.id, label: s.name }))}
+                  {...field}
+                />
+              )}
             />
-            <SelectField
-              label="Objetivo vinculado"
-              placeholder="Sin objetivo"
-              className="sm:col-span-2"
-              options={(lookups?.goals ?? []).map((g) => ({ value: g.id, label: g.title }))}
-              help={lookups && lookups.goals.length === 0 ? 'Aún no tienes objetivos activos. Puedes crearlos en QUESTS → Objetivos.' : undefined}
-              {...register('goalId')}
+            <Controller
+              control={control}
+              name="goalId"
+              render={({ field }) => (
+                <SelectField
+                  label="Objetivo vinculado"
+                  placeholder="Sin objetivo"
+                  className="sm:col-span-2"
+                  options={(lookups?.goals ?? []).map((g) => ({ value: g.id, label: g.title }))}
+                  help={lookups && lookups.goals.length === 0 ? 'Aún no tienes objetivos activos. Puedes crearlos en QUESTS → Objetivos.' : undefined}
+                  {...field}
+                />
+              )}
             />
           </div>
         </Panel>
@@ -449,7 +468,7 @@ function QuestForm({ initial, quest, origin = 'manual' }: { initial: FormValues;
                     value={field.value}
                     onChange={field.onChange}
                     className="flex flex-wrap gap-2"
-                    itemClassName="chip min-w-12 justify-center font-hud"
+                    itemClassName="chip min-w-11 justify-center px-2 font-hud"
                     choices={RANKS.map((r) => ({ value: r, label: `Dificultad ${r}: ${DIFFICULTY_LABELS[r]}`, render: () => r }))}
                   />
                   <p className="field-help mt-2">
@@ -587,7 +606,7 @@ function QuestForm({ initial, quest, origin = 'manual' }: { initial: FormValues;
               <p className="hud-label">XP potencial</p>
               <p className="mt-1 text-sm text-ink-300">Calculada por la fórmula: dificultad × categoría × tiempo.</p>
             </div>
-            <p className="flex items-center gap-1.5 font-hud text-2xl font-semibold text-aether-300" aria-live="polite">
+            <p className="flex shrink-0 items-center gap-1.5 whitespace-nowrap font-hud text-2xl font-semibold text-aether-300" aria-live="polite">
               <Sparkles size={20} aria-hidden /> {xp} XP
             </p>
           </div>

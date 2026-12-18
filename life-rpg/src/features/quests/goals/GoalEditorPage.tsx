@@ -124,16 +124,20 @@ function GoalForm({ goal }: { goal?: Goal }) {
                   aria-pressed={on}
                   onClick={() => toggle(s.id)}
                   className={cn(
-                    'flex min-h-14 items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors',
+                    'relative flex min-h-14 items-center gap-2 rounded-xl border p-2.5 text-left transition-colors',
                     on ? 'border-arcane-400/70 bg-arcane-500/15' : 'border-arcane-400/15 bg-void-900/50 hover:border-arcane-400/35',
                   )}
                 >
                   <SkillBadge skillId={s.id} size="sm" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-hud text-xs font-semibold tracking-[0.1em] text-ink-50">{s.name}</span>
+                    <span className="block truncate font-hud text-xs font-semibold tracking-[0.04em] text-ink-50">{s.name}</span>
                     <span className="block truncate text-xs text-ink-400">{s.label}</span>
                   </span>
-                  {on ? <Check size={16} className="shrink-0 text-aether-300" aria-hidden /> : null}
+                  {on ? (
+                    <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-aether-400 text-void-950 shadow-[0_0_8px_rgb(63_216_255/0.6)]" aria-hidden>
+                      <Check size={13} strokeWidth={3} />
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
