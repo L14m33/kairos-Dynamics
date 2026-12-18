@@ -1,0 +1,37 @@
+import {
+  BookOpen,
+  CalendarCheck,
+  CalendarRange,
+  ChessKnight,
+  Cpu,
+  Crown,
+  Eye,
+  Gem,
+  GraduationCap,
+  Map as MapIcon,
+  Orbit,
+  Shield,
+  Sparkles,
+  Swords,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
+import type { AchievementIcon } from '@/domain/achievements';
+
+export const ACHIEVEMENT_ICONS: Record<AchievementIcon, LucideIcon> = {
+  sparkles: Sparkles,
+  swords: Swords,
+  book: BookOpen,
+  calendar: CalendarCheck,
+  knight: ChessKnight,
+  cpu: Cpu,
+  trending: TrendingUp,
+  calendarRange: CalendarRange,
+  orbit: Orbit,
+  eye: Eye,
+  graduation: GraduationCap,
+  shield: Shield,
+  map: MapIcon,
+  gem: Gem,
+  crown: Crown,
+};
